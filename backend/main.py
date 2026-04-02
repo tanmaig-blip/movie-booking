@@ -8,6 +8,22 @@ models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="🎬 Movie Booking API")
 
+from fastapi.middleware.cors import CORSMiddleware
+
+origins = [
+    "http://localhost:5173",   # React local
+    "http://127.0.0.1:5173",
+    "https://your-frontend.vercel.app"  # later when deployed
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,   # 🔥 DO NOT USE "*" with credentials
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # DB Dependency
 def get_db():
     db = SessionLocal()
@@ -52,16 +68,6 @@ def book_seat(seat_id: int, db: Session = Depends(get_db)):
     return {"message": f"Seat {seat.seat_number} booked ✅"}
 
 port = int(os.environ.get("PORT", 8000))
-
-from fastapi.middleware.cors import CORSMiddleware
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # for now (later restrict)
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 if __name__ == "__main__":
     import uvicorn
